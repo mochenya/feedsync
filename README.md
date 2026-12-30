@@ -9,7 +9,7 @@
 [![Go](https://img.shields.io/badge/Go-1.27.5-007d9c?logo=go&logoColor=white)](go.mod)
 [![License](https://img.shields.io/badge/license-MIT-27864b)](LICENSE)
 
-[Download](https://github.com/mochenya/feedsync/releases/latest) · [Quick start](#quick-start) · [CLI reference](docs/cli.md) · [Design 中文](docs/design.md)
+[Install](#install) · [Agent skill](#agent-skill) · [Quick start](#quick-start) · [CLI reference](docs/cli.md) · [Design 中文](docs/design.md)
 
 </div>
 
@@ -36,10 +36,7 @@ exits when the work is done. Only sync operations contact publishers.
 
 ## Install
 
-On Linux or macOS (amd64 or arm64), install the latest stable GitHub release
-into `~/.local/bin`. The installer requires `curl`, `tar` and either
-`sha256sum` or `shasum`. It verifies the archive against the release's
-`checksums.txt` and replaces any regular file named `feedsync` in that directory.
+### Linux and macOS
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/mochenya/feedsync/main/scripts/install.sh | sh
@@ -47,12 +44,28 @@ export PATH="$HOME/.local/bin:$PATH"
 feedsync version
 ```
 
-The installer leaves your shell profile unchanged. To review the script first
-or pin a specific release, download [install.sh](scripts/install.sh) and run it locally.
+The [installer](scripts/install.sh) verifies the latest stable release against
+`checksums.txt` and replaces `~/.local/bin/feedsync`. It supports amd64 and arm64
+and requires `curl`, `tar` and either `sha256sum` or `shasum`. The PATH change
+applies to the current shell only.
+
+To pin a version or change the install directory, download the script and run it locally.
 
 ```sh
-FEEDSYNC_VERSION=v0.1.0 FEEDSYNC_INSTALL_DIR="$HOME/bin" sh install.sh
+FEEDSYNC_VERSION=v0.1.1 FEEDSYNC_INSTALL_DIR="$HOME/bin" sh install.sh
 ```
+
+### Agent skill
+
+Install the [feedsync skill](skills/feedsync/SKILL.md) for your coding agent
+from your project directory.
+
+```sh
+npx skills add mochenya/feedsync --skill feedsync
+```
+
+The skill covers subscriptions, sync and offline queries. Install the CLI
+separately and make sure `feedsync` is on the agent's PATH.
 
 ### Update
 

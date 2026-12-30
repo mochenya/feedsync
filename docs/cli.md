@@ -1,4 +1,4 @@
-# feedsync CLI reference · 0.1.0
+# feedsync CLI reference · 0.1.1
 
 ## Invocation
 
@@ -46,7 +46,7 @@ original path when that path is missing. A successful update may leave a
 locked `retired.exe` for cleanup on the next upgrade.
 
 JSON and JSONL return one object. For example, checking for a newer release
-could print `{"current":"0.1.0","latest":"0.2.0","status":"available"}`.
+could print `{"current":"0.1.1","latest":"0.2.0","status":"available"}`.
 `current` is the version at startup. Status is `available` for a pending
 upgrade, `updated` after replacement, or `up_to_date` when the installed
 version is equal or newer. All three exit 0. Use the status field in scripts.
