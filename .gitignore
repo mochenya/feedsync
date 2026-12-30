@@ -1,0 +1,8 @@
+/bin/
+/feedsync
+/feedsync.exe
+*.db
+*.db-wal
+*.db-shm
+*.db.locks/
+/dist/
