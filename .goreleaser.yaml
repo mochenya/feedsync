@@ -1,0 +1,31 @@
+version: 2
+project_name: feedsync
+
+builds:
+  - main: ./cmd/feedsync
+    binary: feedsync
+    env: [CGO_ENABLED=0]
+    flags: [-mod=readonly, -trimpath]
+    ldflags: [-s -w]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+
+archives:
+  - name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    wrap_in_directory: true
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - LICENSE
+      - README.md
+      - CHANGELOG.md
+      - docs/*.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+release:
+  name_template: "{{ .ProjectName }} {{ .Tag }}"

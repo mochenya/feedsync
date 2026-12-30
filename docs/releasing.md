@@ -1,43 +1,55 @@
-# Publishing feedsync
+# Publishing feedsync with GoReleaser
 
-## Prepare a release
+## Prepare
 
-Choose a stable version such as `0.1.0`. Update the CLI version in
-`internal/cli/root.go`, the version headings in the CLI and design docs,
-and the dated section under `[Unreleased]` in [the changelog](../CHANGELOG.md).
-The release helper extracts that section for GitHub.
+Choose a new stable version. Update the CLI version in `internal/cli/root.go`,
+the headings in the CLI and design docs, and the dated section under
+`[Unreleased]` in [the changelog](../CHANGELOG.md). Keep the heading in the
+form `## [MAJOR.MINOR.PATCH] - YYYY-MM-DD`. The workflow checks the CLI version
+against the tag and extracts this section for the release notes.
 
-From a clean checkout on Linux, preview the exact release layout with Go,
-Bash, tar, zip, unzip and sha256sum available.
+## Preview locally
+
+Use the Go toolchain from `go.mod` and [GoReleaser](https://goreleaser.com/install/)
+v2.20.7, matching the pinned GitHub Actions version. Run from the repository
+root. Move any previous output you need out of `dist/` first. The `--clean`
+flag removes that directory before building.
 
 ```sh
-scripts/package.sh v0.1.0
+goreleaser check
+goreleaser release --snapshot --clean
 (cd dist && sha256sum -c checksums.txt)
 ```
 
-Use the intended tag in place of the example. The script checks the compiled
-version, requires a new `dist/` directory and never pushes or publishes.
-Move an existing output directory aside before a new preview.
+Snapshots use development version names and skip publishing. On macOS,
+use `shasum -a 256 -c checksums.txt` inside `dist/`. To rehearse a tagged
+release in a clean checkout, use `goreleaser release --skip=publish --clean`
+instead of the snapshot command.
 
 ## Publish
 
-After CI passes on the intended commit and the maintainer approves publication,
-create an annotated tag and push that tag explicitly. Use a new version for each
-release. For example, the initial release uses these commands.
+Once CI passes and the maintainer approves publication, create an annotated
+tag on the intended commit. These commands derive the tag from the CLI.
+Confirm the printed version is the new one before creating it.
 
 ```sh
-git tag -a v0.1.0 -m "Release v0.1.0"
-git push origin refs/tags/v0.1.0
+go run ./cmd/feedsync version
+version=$(go run ./cmd/feedsync version | cut -d' ' -f2)
+git tag -a "v$version" -m "Release v$version"
+git push origin "refs/tags/v$version"
 ```
 
-The [release workflow](../.github/workflows/release.yml) runs the
-[CI checks](../.github/workflows/ci.yml) on the tag before packaging. Only
-the publishing job can write repository contents. It uses the built-in
-GitHub token to publish the existing tag with six archives and a SHA-256
-manifest. Linux and macOS use tar.gz, Windows uses zip. Each target has
-amd64 and arm64 builds with CGO disabled.
+The [release workflow](../.github/workflows/release.yml) first runs the
+[CI checks](../.github/workflows/ci.yml) on the tag. Only the publishing job
+has write access. It checks out full history and passes the release notes
+and GitHub token to GoReleaser.
+
+[The GoReleaser configuration](../.goreleaser.yaml) defines the six archives
+and their SHA-256 manifest. Linux and macOS use tar.gz, Windows uses zip.
+Each system has amd64 and arm64 builds with CGO disabled. Archives include
+the executable, license, README, changelog and documentation.
 
 Check the [release page](https://github.com/mochenya/feedsync/releases) for
-the expected tag, notes and assets. Verify downloads against the manifest.
-If an upload fails, inspect any draft and attached assets before retrying.
-Avoid moving published tags. Ship corrections in a new version.
+the intended tag, notes and seven uploaded assets. Verify downloads against
+the manifest. Inspect existing assets before retrying a failed upload.
+Keep published tags in place and ship corrections in a new version.

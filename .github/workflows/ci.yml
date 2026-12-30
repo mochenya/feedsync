@@ -32,6 +32,12 @@ jobs:
           if [[ -n "$files" ]]; then echo "$files"; exit 1; fi
           go mod tidy -diff
           go mod verify
+      - name: Validate GoReleaser configuration
+        if: runner.os == 'Linux'
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          version: v2.20.7
+          args: check
       - run: go vet ./...
       - name: Build without CGO
         env:
