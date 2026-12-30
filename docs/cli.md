@@ -24,6 +24,36 @@ Explicitly selected configuration files must exist except for `config init` and
 `config path`. The first database command initializes the database if missing.
 Only `sync` and `feed add --sync` fetch remote feeds.
 
+## Update feedsync
+
+```sh
+feedsync update --check --format json
+feedsync update
+```
+
+Only an explicit `update` command contacts GitHub Releases. It ignores
+`--config` and `--db`, defaults to table output and never opens SQLite.
+`--check` only resolves the latest stable tag. Without it, a newer release
+is installed on Linux, macOS and Windows (amd64/arm64) by replacing the
+resolved executable in its directory. That directory must be writable.
+No privileges are requested.
+
+On Windows, the updater moves the running executable to
+`.feedsync-update-*/previous.exe` beside the installation before moving the
+new executable into place. If installation fails, it attempts to restore
+the original. If interrupted between moves, restore `previous.exe` to the
+original path when that path is missing. A successful update may leave a
+locked `retired.exe` for cleanup on the next upgrade.
+
+JSON and JSONL return one object. For example, checking for a newer release
+could print `{"current":"0.1.0","latest":"0.2.0","status":"available"}`.
+`current` is the version at startup. Status is `available` for a pending
+upgrade, `updated` after replacement, or `up_to_date` when the installed
+version is equal or newer. All three exit 0. Use the status field in scripts.
+`--quiet` suppresses table output. Discovery, download, checksum and install
+failures exit 1. Invalid flags or arguments exit 2.
+
+
 ## Subscriptions
 
 ```sh

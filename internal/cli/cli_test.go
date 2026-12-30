@@ -334,3 +334,22 @@ func TestPartialBatchAndDeadline(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+func TestUpdateSkipsStorage(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("FEEDSYNC_CONFIG", filepath.Join(dir, "missing.toml"))
+	db := filepath.Join(dir, "missing.db")
+	t.Setenv("FEEDSYNC_DB", db)
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	var stderr bytes.Buffer
+	if code := Run(ctx, []string{"update", "--check"}, io.Discard, &stderr); code != 1 || !strings.Contains(stderr.String(), "context canceled") {
+		t.Fatalf("code %d: %s", code, stderr.String())
+	}
+	if _, err := os.Stat(db); !os.IsNotExist(err) {
+		t.Fatalf("unexpected database: %v", err)
+	}
+	if code := Run(ctx, []string{"update", "--format", "bad"}, io.Discard, io.Discard); code != 2 {
+		t.Fatalf("code %d", code)
+	}
+}

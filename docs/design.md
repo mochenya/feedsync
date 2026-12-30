@@ -8,6 +8,7 @@ feedsync 是按需运行的本地 CLI。每次同步尽量收录订阅源当前�
 cmd/feedsync/       进程入口，处理 Ctrl+C 和退出码
 internal/
   cli/              命令路由、参数校验、查询投影、序列化和输出预算
+  update/           GitHub 稳定版检查、下载校验和可执行文件替换
   config/           TOML 默认值、严格解码、各平台用户目录
   model/            Feed、Group、Entry、State、Query 和 Position
   app/              目标解析、批量调度、文件锁、单源同步和结果汇总
@@ -15,6 +16,16 @@ internal/
   parser/           gofeed 适配、文章标识、内容摘要和纯文本提取
   sqlite/           连接初始化、内嵌 schema、订阅管理、事务和查询
 ```
+
+顶层 `update` 跳过配置加载和数据库初始化。它解析 GitHub 最新稳定版标签，
+按三段数字比较版本。仅在需要升级且未指定 `--check` 时，才从同一标签下载
+清单和压缩包。校验 SHA-256 后只提取目标程序，在安装目录内暂存。
+清单和软件包来自同一发布源，校验不能替代独立签名。
+
+Linux 和 macOS 从 tar.gz 提取程序，通过重命名原子替换。Windows 从 ZIP
+提取 `feedsync.exe`，先把旧程序移到暂存目录的 `previous.exe`，再将新程序移入原路径。
+两次移动之间存在短暂空窗。第二步失败时尝试回滚，回滚失败则保留备份并报告路径。
+只有替换成功后，仍被占用的旧程序才会改名为 `retired.exe`，供下次升级清理。
 
 应用层按用例声明两个小接口。`Catalog` 提供订阅和分组快照，`SyncStore` 提供三个操作。
 

@@ -50,7 +50,7 @@ func Run(ctx context.Context, args []string, out, stderr io.Writer) int {
 	flags.StringVar(&a.format, "format", "", "Output format (table, json, jsonl)")
 	flags.BoolVarP(&a.quiet, "quiet", "q", false, "Suppress non-essential output")
 	root.PersistentPreRunE = a.prepare
-	root.AddCommand(a.configCmd(), a.feeds(), a.groups(), a.transfer(false), a.transfer(true), a.syncCmd(), a.query(false), a.query(true), a.status())
+	root.AddCommand(a.updateCmd(), a.configCmd(), a.feeds(), a.groups(), a.transfer(false), a.transfer(true), a.syncCmd(), a.query(false), a.query(true), a.status())
 	root.AddCommand(sub("version", "Print the version", 0, func(cmd *cobra.Command, args []string) error {
 		_, err := fmt.Fprintln(out, "feedsync", version)
 		return err
@@ -86,6 +86,15 @@ func (a *command) prepare(cmd *cobra.Command, _ []string) error {
 	if cmd.Name() == "version" || cmd.Name() == "help" {
 		return nil
 	}
+	if a.format != "" && !config.ValidFormat(a.format) {
+		return invalid("expected --format table, json or jsonl")
+	}
+	if cmd.Parent() == cmd.Root() && cmd.Name() == "update" {
+		if a.format == "" {
+			a.format = "table"
+		}
+		return nil
+	}
 	optional := a.file == ""
 	var err error
 	a.file, a.path, err = config.Paths(a.file, a.path)
@@ -93,9 +102,6 @@ func (a *command) prepare(cmd *cobra.Command, _ []string) error {
 		return err
 	}
 	isConfig := cmd.Parent() != nil && cmd.Parent().Name() == "config"
-	if a.format != "" && !config.ValidFormat(a.format) {
-		return invalid("expected --format table, json or jsonl")
-	}
 	if isConfig && cmd.Name() != "show" {
 		return nil
 	}

@@ -36,6 +36,38 @@ exits when the work is done. Only sync operations contact publishers.
 
 ## Install
 
+On Linux or macOS (amd64 or arm64), install the latest stable GitHub release
+into `~/.local/bin`. The installer requires `curl`, `tar` and either
+`sha256sum` or `shasum`. It verifies the archive against the release's
+`checksums.txt` and replaces any regular file named `feedsync` in that directory.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/mochenya/feedsync/main/scripts/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+feedsync version
+```
+
+The installer leaves your shell profile unchanged. To review the script first
+or pin a specific release, download [install.sh](scripts/install.sh) and run it locally.
+
+```sh
+FEEDSYNC_VERSION=v0.1.0 FEEDSYNC_INSTALL_DIR="$HOME/bin" sh install.sh
+```
+
+### Update
+
+```sh
+feedsync update --check
+feedsync update
+```
+
+On Linux, macOS and Windows, the second command replaces the running
+executable when a newer stable release exists. For package-managed installations, use your
+package manager instead. Older binaries without this command can be upgraded
+by running the installer again.
+
+### Manual installation
+
 Download the archive for your system from the [latest release](https://github.com/mochenya/feedsync/releases/latest).
 Compare its SHA-256 digest with `checksums.txt`, extract the archive and put
 `feedsync` or `feedsync.exe` on your PATH.

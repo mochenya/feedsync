@@ -53,3 +53,19 @@ Check the [release page](https://github.com/mochenya/feedsync/releases) for
 the intended tag, notes and seven uploaded assets. Verify downloads against
 the manifest. Inspect existing assets before retrying a failed upload.
 Keep published tags in place and ship corrections in a new version.
+
+Both `scripts/install.sh` and `internal/update` depend on the stable
+`vMAJOR.MINOR.PATCH` tag, archive names, wrapper directory and checksum
+manifest. After publishing, verify discovery and installation in a temporary
+directory from the repository root.
+
+```sh
+(
+  set -eu
+  dir=$(mktemp -d)
+  trap 'rm -rf "$dir"' EXIT
+  FEEDSYNC_INSTALL_DIR="$dir" sh scripts/install.sh
+  "$dir/feedsync" version
+  "$dir/feedsync" update --check --format json
+)
+```
